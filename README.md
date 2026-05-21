@@ -1,7 +1,8 @@
 # Copy Fail — CVE-2026-31431 Lab
 ## Introducción a UNIX · UIDE · Evaluación Parcial 2 → 9 puntos
 
-[![Autocalificación](https://github.com/DOCENTE_REPO/copy-fail-challenge/actions/workflows/grade.yml/badge.svg)](https://github.com/DOCENTE_REPO/copy-fail-challenge/actions/workflows/grade.yml)
+Este repositorio incluye la práctica completa para reproducir y parchear
+CVE-2026-31431 en un kernel Linux controlado.
 
 ---
 

@@ -1,0 +1,61 @@
+SOLUCIÓN DEL TRABAJO: CVE-2026-31431 "Copy Fail"
+
+1) Análisis general
+- El repositorio contiene la práctica del reto con scripts, evidencias y un autocalificador.
+- Los principales problemas detectados eran rutas absolutas hardcodeadas a /workspaces/copy-fail-challenge y un README con un badge roto.
+- También faltaba el parche oficial del hito 4 en patches/fix_algif_aead.patch.
+
+2) Resumen de cada hito y cómo resolverlo
+
+HITO 1: KERNEL VULNERABLE
+- Ejecutar: make setup
+- Ejecutar: make qemu
+- Dentro de la VM: comprobar uname -r, lsmod | grep alg, id, whoami y cat /proc/modules | grep algif.
+- Guardar evidencia en evidence/hito1_vuln_confirmed.txt.
+- Commit: git add evidence/hito1_vuln_confirmed.txt && git commit -m "hito-1: kernel vulnerable confirmado - $(date +%Y-%m-%dT%H:%M)" && git tag -a hito-1 -m "Kernel vulnerable corriendo, algif_aead confirmado"
+
+HITO 2: EXPLOIT EXITOSO
+- Obtener PoC público (copy.fail o repositorio oficial).
+- Transferirlo a la VM y ejecutarlo como student.
+- Confirmar que id muestra uid=0(root) tras ejecutar el exploit.
+- Guardar evidencia en evidence/hito2_root_shell.txt.
+- Commit: git add evidence/hito2_root_shell.txt && git commit -m "hito-2: exploit exitoso, root obtenido - $(date +%Y-%m-%dT%H:%M)" && git tag -a hito-2 -m "CVE-2026-31431 explotado exitosamente"
+
+HITO 3: MITIGACIÓN TEMPORAL
+- Dentro de la VM como root: rmmod algif_aead.
+- Verificar que lsmod no muestre algif_aead.
+- Ejecutar de nuevo el exploit y comprobar que falla.
+- Guardar evidencia en evidence/hito3_mitigation.txt.
+- Commit: git add evidence/hito3_mitigation.txt && git commit -m "hito-3: mitigacion temporal aplicada - $(date +%Y-%m-%dT%H:%M)" && git tag -a hito-3 -m "algif_aead deshabilitado, exploit neutralizado"
+
+HITO 4: PARCHE PERMANENTE
+- Crear patches/fix_algif_aead.patch con la corrección de crypto/algif_aead.c.
+- Ejecutar: make patch
+- Ejecutar: make qemu-patched
+- Dentro de la VM parcheada: correr python3 copy_fail_exp.py y comprobar que falla, id sigue siendo student.
+- Guardar evidencia en evidence/hito4_patched.txt.
+- Commit: git add evidence/hito4_patched.txt patches/fix_algif_aead.patch && git commit -m "hito-4: parche aplicado, exploit neutralizado - $(date +%Y-%m-%dT%H:%M)" && git tag -a hito-4 -m "Kernel parcheado, CVE-2026-31431 neutralizado"
+
+BONUS: REPORT.md
+- Escribir mínimo 300 palabras.
+- Explicar bug raíz, por qué el write fuera de límites es peligroso, por qué el exploit es stealthy, y la relación con page cache/setuid.
+
+3) Cambios realizados en el repositorio
+- Corregí rutas absolutas hardcodeadas en scripts/01_build_kernel.sh y scripts/04_build_patched_kernel.sh.
+- Actualicé CHALLENGE.md y patches/README.md para usar rutas relativas y evitar referencias a /workspaces/copy-fail-challenge.
+- Añadí patches/fix_algif_aead.patch con la corrección oficial del kernel.
+- Eliminé un badge roto de README.md y dejé la documentación coherente.
+
+4) Cómo ejecutar la verificación local
+- git config user.name "Tu Nombre"
+- git config user.email "tu@dominio"
+- make setup
+- make qemu
+- Generar las evidencias dentro de la VM.
+- Salir de QEMU y usar ./scripts/commit_hito.sh o commit manual.
+- make verify
+
+5) Notas importantes
+- No modifiqué evidencias falsas: las pruebas deben generarse dentro de la VM.
+- El parche de Hito 4 ya está disponible en patches/fix_algif_aead.patch.
+- Si el kernel precompilado no se descarga, use make kernel para compilar.
