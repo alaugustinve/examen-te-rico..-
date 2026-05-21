@@ -63,6 +63,11 @@ echo "$PATCH_HASH" > "$BUILD_DIR/patched_commit.txt"
 
 echo ""
 echo -e "${CYAN}[3/4] Compilando kernel parcheado...${NC}"
+if ! command -v xz >/dev/null 2>&1; then
+  echo -e "${YELLOW}  ⚠ xz no encontrado: usando compresión gzip para el kernel parcheado${NC}"
+  scripts/config --disable KERNEL_XZ
+  scripts/config --enable KERNEL_GZIP
+fi
 START=$(date +%s)
 make -j"$JOBS" bzImage 2>&1 | tail -5
 END=$(date +%s)

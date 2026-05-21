@@ -77,6 +77,13 @@ scripts/config --enable RD_GZIP        # descomprimir initramfs gzip
 scripts/config --enable BINFMT_ELF     # ejecutar binarios ELF (BusyBox)
 scripts/config --enable BINFMT_SCRIPT  # ejecutar scripts de shell (init)
 
+# Si el host no tiene xz, compilar el kernel con gzip en lugar de xz.
+if ! command -v xz >/dev/null 2>&1; then
+  echo -e "${YELLOW}  ⚠ xz no encontrado: usando compresión gzip para el kernel${NC}"
+  scripts/config --disable KERNEL_XZ
+  scripts/config --enable KERNEL_GZIP
+fi
+
 make olddefconfig
 
 echo ""
