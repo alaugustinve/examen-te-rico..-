@@ -30,7 +30,7 @@ make qemu         # arranca la VM vulnerable
 ## Estructura del repositorio
 
 ```
-copy-fail-challenge/
+./
 ├── .devcontainer/          ← Configuración del devcontainer (Ubuntu + QEMU)
 │   ├── devcontainer.json
 │   └── Dockerfile
